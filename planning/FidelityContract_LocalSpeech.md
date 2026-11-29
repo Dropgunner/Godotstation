@@ -21,6 +21,9 @@ channel parity.
 4. Closed wall tiles block speech; an open corridor/door tile does not.
 5. Speech stays on the local channel; it is never broadcast to every peer by default.
 6. The UI renders player text without interpreting it as BBCode.
+7. While the local speech field has focus, movement keys enter text without moving
+   the crew member. After submitting a valid message, the field clears and releases
+   focus so normal movement can resume. Invalid text remains available for correction.
 
 ## Verification
 
@@ -28,3 +31,5 @@ channel parity.
   doorway line.
 - `tools/multiplayer_smoke.sh` verifies two connected crew members each hear each other's
   locally routed speech in addition to role assignment and movement replication.
+- A normal-controls check in the exported macOS build covers chat focus and movement;
+  automated speech routing does not exercise the input field.

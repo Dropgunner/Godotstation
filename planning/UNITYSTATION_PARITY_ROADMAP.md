@@ -99,6 +99,20 @@ and passed the export script's headless startup check. Godot logged the previous
 observed temporary publish-directory cleanup exception during export; the script
 completed successfully. The app has not been exercised by two people.
 
+### Playtest HUD and chat — work in progress, 2026-11-29
+
+An ordinary-controls single-client check at 1152 × 676 exposed two problems:
+the HUD extended below the window, hiding chat, and typing a movement key in
+chat also moved the character. This branch puts the loadout and instructions in
+a scrollable area, retains chat and round controls outside it, and suppresses
+movement while speech is being edited. A macOS debug export of the branch's
+working tree showed the controls and scrollable instructions; holding W typed
+without movement, and submitting the message cleared the field and restored
+movement. Preflight passed (344 tests, 7 skipped), as did the movement/chat
+two-client smoke. This is not an integrated build or a two-person full-round
+playtest; the full-round gate remains open. Godot again logged the export
+cleanup exception described above.
+
 The export script now uses the tracked game solution, creates a
 temporary unsigned debug preset only when no local preset exists, refuses to overwrite an
 existing app, and validates the universal C# bundle with a headless startup. Godot still reports

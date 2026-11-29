@@ -545,24 +545,25 @@ public partial class StationPlaytestController : Node2D
         RefreshStatus();
     }
 
-    private void SubmitSpeech(string message)
+    private bool SubmitSpeech(string message)
     {
         if (!localRoundStarted || !players.ContainsKey(localPeerId))
         {
             SetStatus("You can speak after joining the started shift.");
-            return;
+            return false;
         }
         string text = message.Trim();
         if (text.Length == 0 || text.Length > 256 || text.IndexOfAny(['\r', '\n', '\0']) >= 0)
         {
             SetStatus("Speech must be 1–256 characters on one line.");
-            return;
+            return false;
         }
 
         if (GetMultiplayer().IsServer())
             RouteLocalSpeech(localPeerId, text);
         else
             RpcId(1, nameof(RequestLocalSpeech), localRoundId, text);
+        return true;
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = false, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -1069,6 +1070,8 @@ public partial class StationPlaytestController : Node2D
             if (smokeMoveStarted && Time.GetTicksMsec() < smokeMoveUntilMsec)
                 return Vector2I.Right;
         }
+
+        if (chatInput.HasFocus()) return Vector2I.Zero;
 
         Vector2 direction = Godot.Input.GetVector("move_left", "move_right", "move_up", "move_down");
         return new Vector2I(Mathf.Sign(direction.X), Mathf.Sign(direction.Y));
@@ -1950,24 +1953,32 @@ public partial class StationPlaytestController : Node2D
         pullLabel = new Label { Visible = false, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         content.AddChild(pullLabel);
         loadoutLabel = new Label { Text = "Crew loadout: awaiting role spawn", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        loadoutLabel.CustomMinimumSize = new Vector2(320, 48);
-        content.AddChild(loadoutLabel);
-        content.AddChild(new Label
+        var instructionsScroll = new ScrollContainer
+        {
+            CustomMinimumSize = new Vector2(320, 110),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+        };
+        content.AddChild(instructionsScroll);
+        var instructions = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        instructionsScroll.AddChild(instructions);
+        instructions.AddChild(loadoutLabel);
+        instructions.AddChild(new Label
         {
             Text = "Task: pick up metal, click girder, stay close 4s. Tab: hand; Q: drop.",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
-        content.AddChild(new Label
+        instructions.AddChild(new Label
         {
             Text = "Engineer: pick up fuel; click generator twice to load it; Tab, click generator to start; click storage output. Watch the APC lamp.",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
-        content.AddChild(new Label
+        instructions.AddChild(new Label
         {
             Text = "Disarm intent (2) with an empty hand shoves: back a tile, or down if they are against something. Shift-click anything in view to examine it. Ctrl-click a crew member or loose cart to pull it; H lets go.",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
-        content.AddChild(new Label
+        instructions.AddChild(new Label
         {
             Text = "Danger: on harm intent (4) a wrench hits crew for 5 brute, and an empty hand punches for 5 to 10 (kicks for 7 to 15 if they are down). At 0 health crew collapse; untreated they die. Bruise packs in Medical heal 40. Help intent (1) with an empty hand gives a collapsed crew member CPR.",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -1987,7 +1998,7 @@ public partial class StationPlaytestController : Node2D
             CustomMinimumSize = new Vector2(320, 32),
             MaxLength = 256,
         };
-        chatInput.TextSubmitted += SubmitSpeech;
+        chatInput.TextSubmitted += HandleChatSubmitted;
         content.AddChild(chatInput);
 
         var returnButton = new Button { Text = "Return to lobby" };
@@ -1996,6 +2007,13 @@ public partial class StationPlaytestController : Node2D
 
         roundEndReportDialog = new AcceptDialog { Title = "Round report" };
         layer.AddChild(roundEndReportDialog);
+    }
+
+    private void HandleChatSubmitted(string message)
+    {
+        if (!SubmitSpeech(message)) return;
+        chatInput.Clear();
+        chatInput.ReleaseFocus();
     }
 
     private static string GetLocalIpv4Address()
