@@ -85,6 +85,20 @@ trace additional upstream systems it actually implements.
 | Shoving | On disarm intent with an empty hand, a player shoves a crew member back one tile, or knocks them down for 2 seconds if something is in the way. A downed target drops what they hold, and a shoved target cannot be missed by a punch for 3 seconds. 7 new tests pass, and a `--shove` two-peer smoke is in CI. | Implemented on `claude/vibrant-ride-w5fio7`; see the pull request for the CI result |
 | Bugs found during play | A client could click stale construction targets; the HUD covered the station after spawn. | Fixed in PRs #32 and #33; repeat human playtest needed |
 
+### Integrated baseline recheck — 2026-11-29
+
+On macOS, integrated `main` commit `3e045ef84d1c60d5f0af13d9ede6cc892c8b7b78`
+passed `tools/preflight.sh` with .NET SDK 10.0.404: build passed and 344 tests
+passed, with 7 skipped. Godot 4.4.1 Mono two-client smokes passed for movement,
+local chat and role spawning; the Engineer power outage and recovery; and round
+end and restart. These scripted scenarios do not establish ordinary-controls
+playability. No new player action was added and no new hands-on playtest or
+playtest bug was recorded. The two-person full-round gate remains open.
+The macOS debug app was exported to `/private/tmp/Godotstation-3e045ef-Playtest.app`
+and passed the export script's headless startup check. Godot logged the previously
+observed temporary publish-directory cleanup exception during export; the script
+completed successfully. The app has not been exercised by two people.
+
 The export script now uses the tracked game solution, creates a
 temporary unsigned debug preset only when no local preset exists, refuses to overwrite an
 existing app, and validates the universal C# bundle with a headless startup. Godot still reports
@@ -172,9 +186,10 @@ Engineer with Engine clearance can. This establishes role equipment and one acce
 station object, but does not close P3: functional tool/equipment behavior, power machinery,
 broader construction, and a complete engineering objective remain open. See [Fidelity Contract:
 Girder Plating](FidelityContract_GirderPlating.md) and [Fidelity Contract: Engineer Loadout and
-Engineering Airlock](FidelityContract_EngineerLoadoutAccess.md). The next vertical slice should
-restore an observable shared station power dependency as scoped in
-[SS13 gameplay reconstruction](SS13_ESSENCE_REA.md), rather than add another isolated task.
+Engineering Airlock](FidelityContract_EngineerLoadoutAccess.md). The shared power
+failure-and-recovery slice is already integrated (see the outcome ledger). The next
+change should address a concrete failure observed in the ordinary-controls full-round
+playtest, rather than assume another task is the current blocker.
 
 ### P4 — Survival, incapacitation, and recovery
 
