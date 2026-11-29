@@ -58,28 +58,59 @@ public static class GridLineOfSight
         int y = (int)MathF.Round(from.Y);
         int endX = (int)MathF.Round(to.X);
         int endY = (int)MathF.Round(to.Y);
-        int dx = Math.Abs(endX - x);
-        int dy = Math.Abs(endY - y);
+        long dx = Math.Abs((long)endX - x);
+        long dy = Math.Abs((long)endY - y);
         int stepX = x < endX ? 1 : -1;
         int stepY = y < endY ? 1 : -1;
-        int error = dx - dy;
+        long crossedX = 0;
+        long crossedY = 0;
 
         while (x != endX || y != endY)
         {
-            int doubledError = error * 2;
-            if (doubledError > -dy)
+            if (x == endX)
             {
-                error -= dy;
-                x += stepX;
-            }
-            if (doubledError < dx)
-            {
-                error += dx;
                 y += stepY;
+                crossedY++;
+                if ((x != endX || y != endY) && isBlocked(x, y)) return false;
             }
+            else if (y == endY)
+            {
+                x += stepX;
+                crossedX++;
+                if ((x != endX || y != endY) && isBlocked(x, y)) return false;
+            }
+            else
+            {
+                // Compare the next vertical and horizontal grid-boundary crossing times.
+                // Equality means the center-to-center segment passes through a grid corner.
+                decimal xCrossing = (2m * crossedX + 1) * dy;
+                decimal yCrossing = (2m * crossedY + 1) * dx;
+                int crossingOrder = xCrossing.CompareTo(yCrossing);
 
-            if ((x != endX || y != endY) && isBlocked(x, y))
-                return false;
+                if (crossingOrder == 0)
+                {
+                    bool xSideBlocked = isBlocked(x + stepX, y);
+                    bool ySideBlocked = isBlocked(x, y + stepY);
+                    if (xSideBlocked && ySideBlocked) return false;
+
+                    x += stepX;
+                    y += stepY;
+                    crossedX++;
+                    crossedY++;
+                }
+                else if (crossingOrder < 0)
+                {
+                    x += stepX;
+                    crossedX++;
+                }
+                else
+                {
+                    y += stepY;
+                    crossedY++;
+                }
+
+                if ((x != endX || y != endY) && isBlocked(x, y)) return false;
+            }
         }
 
         return true;

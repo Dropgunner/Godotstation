@@ -113,6 +113,16 @@ two-client smoke. This is not an integrated build or a two-person full-round
 playtest; the full-round gate remains open. Godot again logged the export
 cleanup exception described above.
 
+### Shared visibility correction — work in progress, 2026-11-29
+
+Code review and unit tests exposed that the grid visibility check could pass
+speech through a sealed diagonal corner and skip a wall intersected by a
+non-diagonal line. The branch corrects cell traversal for both speech and
+examine visibility; its corner rule is a port design choice, not verified
+Unitystation parity. The compiler and unit suite passed: 355 passed, 7 skipped.
+No new player action was added, and no playtest was run for this correction;
+the integrated build and full-round gate remain as recorded above.
+
 The export script now uses the tracked game solution, creates a
 temporary unsigned debug preset only when no local preset exists, refuses to overwrite an
 existing app, and validates the universal C# bundle with a headless startup. Godot still reports
